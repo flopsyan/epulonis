@@ -197,9 +197,23 @@ export function takeSsoIdToken(req, res) {
   return token;
 }
 
+const REFRESH_AFTER_MS = 24 * 60 * 60 * 1000;
+
+// Sliding session: a cookie older than a day is reissued, so an account that is
+// used at least once per MAX_AGE stays logged in (the app relies on this).
+function refreshSession(req, res, user) {
+  if (req.method === 'POST' && req.path === '/logout') return;
+  const issued = Number(String(readCookie(req, COOKIE)).split('.')[1]);
+  if (Date.now() - issued < REFRESH_AFTER_MS) return;
+  setSessionCookie(res, req, user);
+  const idToken = readCookie(req, SSO_ID_COOKIE);
+  if (idToken) setSsoIdCookie(res, req, idToken);
+}
+
 // Middleware: expose the auth state to every view.
 export function attachAuth(req, res, next) {
   const user = currentUser(req);
+  if (user) refreshSession(req, res, user);
   req.user = user;
   res.locals.user = publicUser(user);
   res.locals.authed = !!user;
