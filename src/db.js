@@ -2,6 +2,7 @@ import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { normalizeName } from './lib/units.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
@@ -178,6 +179,29 @@ if (!db.prepare("SELECT 1 FROM meta WHERE key = 'units_de'").get()) {
     const srv = db.prepare('UPDATE recipes SET servings_unit = ? WHERE lower(trim(servings_unit)) = ?');
     for (const [en, de] of Object.entries(SERVINGS)) srv.run(de, en);
     db.prepare("INSERT INTO meta (key, value) VALUES ('units_de', '1')").run();
+  })();
+}
+
+if (!db.prepare("SELECT 1 FROM meta WHERE key = 'names_de'").get()) {
+  // normalizeName learned German plurals: stored keys are recomputed once. If two
+  // items would share a key (both "Zitrone" and "Zitronen" exist), the later one
+  // keeps its old key rather than being merged behind the user's back.
+  db.transaction(() => {
+    const taken = new Set();
+    const update = db.prepare('UPDATE pantry_items SET name_norm = ? WHERE id = ?');
+    const items = db.prepare('SELECT id, name, name_norm FROM pantry_items ORDER BY id').all();
+    const next = items.map((i) => ({ ...i, key: normalizeName(i.name) }));
+    for (const i of next) if (i.key === i.name_norm) taken.add(i.key);
+    for (const i of next) {
+      if (i.key === i.name_norm) continue;
+      if (taken.has(i.key)) {
+        console.log(`Pantry item "${i.name}" keeps its old match key; "${i.key}" belongs to another item.`);
+        continue;
+      }
+      update.run(i.key, i.id);
+      taken.add(i.key);
+    }
+    db.prepare("INSERT INTO meta (key, value) VALUES ('names_de', '1')").run();
   })();
 }
 

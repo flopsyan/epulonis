@@ -21,7 +21,7 @@ recipes - with a servings calculator and a live match against your own pantry. I
 - **Servings calculator:** change the number of servings and all amounts recalculate automatically.
 - **Pantry:** record what you have at home (in grams, litres, pieces …). Every recipe then shows
   **live** whether an ingredient is *in stock*, *too little* or *missing* - including automatic
-  amount/unit conversion (g/kg, ml/l) and singular/plural tolerance (e.g. *lemon* ↔ *lemons*).
+  amount/unit conversion (g/kg, ml/l) and singular/plural tolerance (e.g. *Zitrone* ↔ *Zitronen*, *Ei* ↔ *Eier*).
 - **Best-before dates:** one item can hold several packs with their own amount and date. The list
   shows the total, the earliest date and a split bar with the amount per pack; the link under the
   date opens every pack. A calendar at the top shows what is expired or due on each of the next
@@ -177,7 +177,7 @@ How accounts are matched:
   match always stays on top. Case is ignored.
 - **Servings calculator:** every ingredient stores its base amount. When the servings change, amounts
   are recomputed with the factor `new servings / base servings`.
-- **Pantry match:** ingredient and pantry names are normalized (lowercase, simple plural unification)
+- **Pantry match:** ingredient and pantry names are normalized (lowercase, simple English and German plural unification)
   and amounts are converted into a common base unit (mass → g, volume → ml, count → pcs). If the units
   don’t match (e.g. “tbsp” vs. “ml”), the ingredient is shown as in stock but without an amount
   comparison. Tip: use the same name as in the recipe ingredients for the match to work.

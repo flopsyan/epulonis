@@ -75,14 +75,18 @@ export function consumeAmount(have, need) {
   return Math.round(remaining * 1000) / 1000;
 }
 
-// Normalizes ingredient/pantry names for matching and unifies simple English
-// plurals (egg/eggs, lemon/lemons, tomato/tomatoes, berry/berries) so that
-// e.g. "1 lemon" in a recipe matches "Lemons" in the pantry.
+// Normalizes ingredient/pantry names for matching. English and German plurals
+// fold onto one key (lemons/lemon, Eier/Ei, Zitronen/Zitrone, Zwiebeln/Zwiebel,
+// Pilze/Pilz), so "1 Zitrone" in a recipe matches "Zitronen" in the pantry. The
+// key is only ever compared with other keys, so a clipped stem like "zitron" is fine.
 export function normalizeName(name) {
   let n = String(name ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
-  if (n.length > 4 && n.endsWith('ies')) return n.slice(0, -3) + 'y'; // berries -> berry
-  if (n.length > 4 && n.endsWith('oes')) return n.slice(0, -2); // tomatoes -> tomato
-  if (n.length > 3 && n.endsWith('s') && !n.endsWith('ss')) return n.slice(0, -1); // eggs -> egg
+  if (n.length > 4 && n.endsWith('ies')) n = n.slice(0, -3) + 'y'; // berries -> berry
+  else if (n.length > 4 && n.endsWith('oes')) n = n.slice(0, -2); // tomatoes -> tomato
+  else if (n.length > 3 && n.endsWith('s') && !n.endsWith('ss')) n = n.slice(0, -1); // eggs -> egg
+  if (n.endsWith('eier')) return n.slice(0, -2); // Eier -> ei, Hühnereier -> hühnerei
+  if (n.length > 4 && /[elr]n$/.test(n)) n = n.slice(0, -1); // Zitronen, Zwiebeln, Birnen
+  if (n.length > 3 && n.endsWith('e')) n = n.slice(0, -1); // Zitrone, Pilze
   return n;
 }
 
