@@ -1,5 +1,6 @@
 import db from '../db.js';
 import { normalizeName, normalizeUnit, toBase, baseToUnit } from '../lib/units.js';
+import { expiryOf } from '../lib/expiry.js';
 
 const round = (n) => Math.round(n * 1000) / 1000;
 
@@ -73,6 +74,15 @@ export function allPantry() {
         best_before: batches.find((b) => b.best_before)?.best_before ?? null,
       };
     });
+}
+
+// allPantry() with 'expired' / 'soon' / null on every item and batch.
+export function pantryWithExpiry(today) {
+  return allPantry().map((item) => ({
+    ...item,
+    expiry: expiryOf(item.best_before, today),
+    batches: item.batches.map((b) => ({ ...b, expiry: expiryOf(b.best_before, today) })),
+  }));
 }
 
 // Map of normalized name -> { name, amount, unit, batches } for the live match.

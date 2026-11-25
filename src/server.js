@@ -61,6 +61,18 @@ app.use((req, res, next) => {
 // Auth state (read-only vs. logged-in) for all views and route guards
 app.use(attachAuth);
 
+// Lets links to this site open in the Android app (Android App Links). The
+// default is the official release key; set ANDROID_CERT_SHA256 for an own build.
+const APP_CERTS = (process.env.ANDROID_CERT_SHA256 ||
+  '5C:D1:06:51:0C:36:D2:5B:18:AF:60:13:AC:FB:39:94:3D:1A:2D:7B:7C:A2:57:EC:61:04:76:A7:D4:22:37:36')
+  .split(',').map((s) => s.trim()).filter(Boolean);
+app.get('/.well-known/assetlinks.json', (req, res) => {
+  res.json([{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: { namespace: 'android_app', package_name: 'org.epulonis', sha256_cert_fingerprints: APP_CERTS },
+  }]);
+});
+
 // Routes
 app.use('/api', apiRouter);
 app.use('/', pagesRouter);
@@ -72,6 +84,13 @@ app.use((req, res) => {
 
 // Error handling
 app.use((err, req, res, next) => {
+  // The app expects JSON from /api, also for a body that is too large or broken.
+  if (req.path.startsWith('/api/')) {
+    const status = err.status === 413 ? 413 : err.status === 400 ? 400 : 500;
+    if (status === 500) console.error(err);
+    const key = status === 413 ? 'api_too_large' : status === 400 ? 'api_bad_request' : 'api_error';
+    return res.status(status).json({ ok: false, error: t(key) });
+  }
   console.error(err);
   res.status(500).render('error', {
     title: t('title_error'),

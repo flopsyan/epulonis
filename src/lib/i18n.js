@@ -251,6 +251,13 @@ const de = {
   err_admin_only: 'Nur Admins können Benutzerkonten verwalten.',
   err_current: 'Aktuelles Passwort ist falsch.',
   err_mismatch: 'Neue Passwörter stimmen nicht überein.',
+  api_recipe_missing: 'Dieses Rezept gibt es nicht (mehr).',
+  api_missing: 'Diesen Eintrag gibt es nicht (mehr).',
+  api_title_required: 'Bitte einen Titel eingeben.',
+  api_name_required: 'Bitte einen Namen eingeben.',
+  api_too_large: 'Zu groß zum Speichern. Bitte ein kleineres Bild wählen.',
+  api_bad_request: 'Die Anfrage war ungültig.',
+  api_error: 'Etwas ist schiefgelaufen.',
 };
 
 export function makeT() {

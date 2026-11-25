@@ -14,6 +14,10 @@ services:
       # Seed example data on the very first start (true/false)
       SEED_DEMO: ${SEED_DEMO:-true}
       NODE_ENV: production
+      # Local time zone, so "today" in the best-before box does not flip at midnight UTC
+      TZ: ${TZ:-Europe/Berlin}
+      # Builds of the Android app allowed to open links to this site; empty = the official app
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
       # Edit protection: leave AUTH_PASSWORD empty to keep the site read-only.
       AUTH_USER: ${AUTH_USER:-admin}
       AUTH_PASSWORD: ${AUTH_PASSWORD:-}

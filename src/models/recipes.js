@@ -128,6 +128,10 @@ export function getRecipeBySlug(slug) {
   return hydrate(db.prepare('SELECT * FROM recipes WHERE slug = ?').get(slug));
 }
 
+export function recipeImageUrl(id) {
+  return db.prepare('SELECT image_url FROM recipes WHERE id = ?').get(id)?.image_url || '';
+}
+
 export function countRecipes() {
   return db.prepare('SELECT COUNT(*) AS c FROM recipes').get().c;
 }
@@ -165,6 +169,23 @@ export function listRecipes({ tagSlug, authorId } = {}) {
     )
     .all(...params);
   return attachTags(rows);
+}
+
+// Every recipe with its ingredients, steps and tags, newest first (for the app).
+export function listRecipesFull() {
+  const rows = attachTags(db.prepare('SELECT * FROM recipes ORDER BY created_at DESC, id DESC').all());
+  const byRecipe = (sql) => {
+    const map = new Map(rows.map((r) => [r.id, []]));
+    for (const row of db.prepare(sql).all()) map.get(row.recipe_id)?.push(row);
+    return map;
+  };
+  const ingredients = byRecipe('SELECT * FROM ingredients ORDER BY recipe_id, position, id');
+  const steps = byRecipe('SELECT * FROM steps ORDER BY recipe_id, position, id');
+  for (const r of rows) {
+    r.ingredients = ingredients.get(r.id);
+    r.steps = steps.get(r.id);
+  }
+  return rows;
 }
 
 // Recipe owners (users who authored at least one recipe) with their counts,

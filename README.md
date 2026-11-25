@@ -110,6 +110,8 @@ Everything is configured via environment variables (see `.env.example`):
 | `OIDC_ADMIN_GROUP` | *(empty)* | If set, members of this provider group are admins (checked on every SSO login) |
 | `OIDC_AUTO_CREATE` | `true`  | Create an account on the first SSO login if none matches the username |
 | `OIDC_ONLY` | `false` | `true` = log in only through SSO: no password form, no password change, no local accounts |
+| `TZ` | `Europe/Berlin` | Time zone for "today" in the best-before box (Docker; without Docker the system's) |
+| `ANDROID_CERT_SHA256` | *(official app key)* | Signing key fingerprints (comma separated) of Android app builds that may open this site's links |
 
 > Demo data is only created **once**. If you later empty the database, nothing comes back
 > unexpectedly. For an empty start, set `SEED_DEMO=false`.
@@ -129,8 +131,8 @@ the first **admin account** on the first start, then log in via the **Log in** b
 - **Profile:** avatar menu → **Profile** to set a display name, upload an avatar (resized in the
   browser, stored in the DB) and change your password.
 - Recipes show their **creator** in the recipe header.
-- Login uses a signed, `HttpOnly` session cookie (valid 30 days). Changing a password invalidates
-  that account's existing sessions.
+- Login uses a signed, `HttpOnly` session cookie (valid 30 days, renewed while you use the site).
+  Changing a password invalidates that account's existing sessions.
 
 This pairs well with a reverse proxy: expose the site publicly for reading and keep editing behind
 your own login.

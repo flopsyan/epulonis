@@ -10,7 +10,7 @@ import {
 } from '../models/recipes.js';
 import { allTagsWithCounts, getTagBySlug } from '../models/tags.js';
 import {
-  allPantry,
+  pantryWithExpiry,
   pantryMap,
   addPantry,
   editBatch,
@@ -19,6 +19,7 @@ import {
   consumePantryItem,
 } from '../models/pantry.js';
 import { normalizeName, pantryStatus } from '../lib/units.js';
+import { EXPIRY_WINDOW_DAYS, todayIso, daysUntil, addDays } from '../lib/expiry.js';
 import {
   requireAuth,
   requireAdmin,
@@ -344,21 +345,6 @@ router.get('/recipe/:slug', (req, res) => {
 });
 
 // --- Pantry ----------------------------------------------------------------
-const EXPIRY_WINDOW_DAYS = 7;
-
-function todayIso() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function daysUntil(iso, today) {
-  return Math.round((Date.parse(iso) - Date.parse(today)) / 86400000);
-}
-
-function addDays(iso, n) {
-  return new Date(Date.parse(iso) + n * 86400000).toISOString().slice(0, 10);
-}
-
 const weekday = new Intl.DateTimeFormat('de-DE', { weekday: 'long', timeZone: 'UTC' });
 const weekdayShort = new Intl.DateTimeFormat('de-DE', { weekday: 'short', timeZone: 'UTC' });
 const dayMonth = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.`;
@@ -377,19 +363,9 @@ function expiryCalendar(expiring, today, t) {
   return cols;
 }
 
-function expiryOf(iso, today) {
-  if (!iso) return null;
-  const days = daysUntil(iso, today);
-  return days < 0 ? 'expired' : days <= EXPIRY_WINDOW_DAYS ? 'soon' : null;
-}
-
 function renderPantry(req, res, extra = {}) {
   const today = todayIso();
-  const items = allPantry().map((item) => ({
-    ...item,
-    expiry: expiryOf(item.best_before, today),
-    batches: item.batches.map((b) => ({ ...b, expiry: expiryOf(b.best_before, today) })),
-  }));
+  const items = pantryWithExpiry(today);
 
   // Every dated batch that is expired or due within the window, earliest first.
   const expiring = items
