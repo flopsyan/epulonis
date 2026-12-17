@@ -1,5 +1,7 @@
 # Epulonis
 
+This project is vibe-coded: the code was written with AI (Claude Code).
+
 **Epulonis** is a **self-hosted recipe platform** for collecting, searching and cooking your own
 recipes - with a servings calculator and a live match against your own pantry. It runs with a single
 `docker compose up` and stores everything permanently in a SQLite database.
